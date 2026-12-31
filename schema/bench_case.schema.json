@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/sinktruth-bench/bench_case.schema.json",
+  "title": "SinkTruth Synthetic Benchmark Case File",
+  "type": "object",
+  "required": ["corpus", "version", "contains_detector", "contains_exploits", "cases"],
+  "properties": {
+    "corpus": { "type": "string" },
+    "version": { "type": "string" },
+    "contains_detector": { "const": false },
+    "contains_exploits": { "const": false },
+    "cases": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "pillar",
+          "label",
+          "declared_check",
+          "expected_status",
+          "platform_scope",
+          "exec_mode_hint",
+          "input",
+          "rationale"
+        ],
+        "properties": {
+          "id": { "type": "string" },
+          "pillar": { "enum": ["P1", "P2", "P3", "P4", "BREAK"] },
+          "label": { "enum": ["vulnerable", "patched", "near_miss", "static_only", "self_defense"] },
+          "declared_check": { "type": "string" },
+          "expected_status": { "enum": ["DRIFT", "TRUE", "HINT", "REJECT"] },
+          "platform_scope": { "enum": ["ALL", "WINDOWS_WSL_ONLY"] },
+          "exec_mode_hint": {
+            "enum": ["NATIVE_OS", "MODEL_WIN32", "STATIC_HINT", "STATIC_DEP_HINT", "SELF_DEFENSE"]
+          },
+          "input": { "type": "object" },
+          "reference": { "type": "string" },
+          "rationale": { "type": "string" }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

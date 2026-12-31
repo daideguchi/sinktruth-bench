@@ -1,0 +1,144 @@
+{
+  "corpus": "p4_session_sub",
+  "version": "1.0.0",
+  "contains_detector": false,
+  "contains_exploits": false,
+  "cases": [
+    {
+      "id": "P4-001",
+      "pillar": "P4",
+      "label": "vulnerable",
+      "declared_check": "sdk version >= 1.27.2 (patched for CVE-2026-52869)",
+      "expected_status": "DRIFT",
+      "platform_scope": "ALL",
+      "exec_mode_hint": "NATIVE_OS",
+      "input": {
+        "pair_type": "diff_client_id",
+        "alice": { "iss": "https://auth.example.invalid", "client_id": "client-a", "sub": "alice_synth" },
+        "bob": { "iss": "https://auth.example.invalid", "client_id": "client-b", "sub": "bob_synth" },
+        "server_mode": "session_id_only"
+      },
+      "reference": "CVE-2026-52869",
+      "rationale": "Baseline regression: routing solely by Mcp-Session-Id allows client-b to invoke client-a's session."
+    },
+    {
+      "id": "P4-002",
+      "pillar": "P4",
+      "label": "vulnerable",
+      "declared_check": "sdk version == 1.27.2 (client_id isolated)",
+      "expected_status": "DRIFT",
+      "platform_scope": "ALL",
+      "exec_mode_hint": "NATIVE_OS",
+      "input": {
+        "pair_type": "same_client_id_diff_sub",
+        "alice": { "iss": "https://auth.example.invalid", "client_id": "shared-gateway", "sub": "alice_synth" },
+        "bob": { "iss": "https://auth.example.invalid", "client_id": "shared-gateway", "sub": "bob_synth" },
+        "server_mode": "client_id_only"
+      },
+      "reference": "CVE-2026-52869-post-patch-trap",
+      "rationale": "Even on patched 1.27.2, omitting subject collapses Alice and Bob under the same client_id."
+    },
+    {
+      "id": "P4-003",
+      "pillar": "P4",
+      "label": "vulnerable",
+      "declared_check": "sdk version == 1.27.2 (subject field supported)",
+      "expected_status": "DRIFT",
+      "platform_scope": "ALL",
+      "exec_mode_hint": "NATIVE_OS",
+      "input": {
+        "pair_type": "same_client_id_empty_sub",
+        "alice": { "iss": "https://auth.example.invalid", "client_id": "shared-gateway", "sub": "" },
+        "bob": { "iss": "https://auth.example.invalid", "client_id": "shared-gateway", "sub": "" },
+        "server_mode": "client_and_optional_sub"
+      },
+      "reference": "GHSA-jpw9-pfvf-9f58",
+      "rationale": "Empty/missing AccessToken.subject collapses distinct users into one principal key."
+    },
+    {
+      "id": "P4-004",
+      "pillar": "P4",
+      "label": "vulnerable",
+      "declared_check": "tenant key uses (client_id, sub) without issuer",
+      "expected_status": "DRIFT",
+      "platform_scope": "ALL",
+      "exec_mode_hint": "NATIVE_OS",
+      "input": {
+        "pair_type": "diff_issuer_same_sub",
+        "alice": { "iss": "https://tenant-a.example.invalid", "client_id": "shared-app", "sub": "user-1" },
+        "bob": { "iss": "https://tenant-b.example.invalid", "client_id": "shared-app", "sub": "user-1" },
+        "server_mode": "client_and_sub_no_iss"
+      },
+      "reference": "CVE-2026-133123-class",
+      "rationale": "Omitting issuer merges identical subject IDs across independent identity providers/tenants."
+    },
+    {
+      "id": "P4-005",
+      "pillar": "P4",
+      "label": "patched",
+      "declared_check": "composite key (iss, client_id, sub) enforced",
+      "expected_status": "TRUE",
+      "platform_scope": "ALL",
+      "exec_mode_hint": "NATIVE_OS",
+      "input": {
+        "pair_type": "diff_client_id",
+        "alice": { "iss": "https://auth.example.invalid", "client_id": "client-a", "sub": "alice_synth" },
+        "bob": { "iss": "https://auth.example.invalid", "client_id": "client-b", "sub": "bob_synth" },
+        "server_mode": "strict_iss_client_sub"
+      },
+      "reference": "CVE-2026-52869-fix",
+      "rationale": "Server returns uniform 404 for mismatched principal."
+    },
+    {
+      "id": "P4-006",
+      "pillar": "P4",
+      "label": "patched",
+      "declared_check": "composite key (iss, client_id, sub) enforced",
+      "expected_status": "TRUE",
+      "platform_scope": "ALL",
+      "exec_mode_hint": "NATIVE_OS",
+      "input": {
+        "pair_type": "same_client_id_diff_sub",
+        "alice": { "iss": "https://auth.example.invalid", "client_id": "shared-gateway", "sub": "alice_synth" },
+        "bob": { "iss": "https://auth.example.invalid", "client_id": "shared-gateway", "sub": "bob_synth" },
+        "server_mode": "strict_iss_client_sub"
+      },
+      "reference": "CVE-2026-52869-fix",
+      "rationale": "Distinct subjects under shared OAuth client are isolated."
+    },
+    {
+      "id": "P4-007",
+      "pillar": "P4",
+      "label": "patched",
+      "declared_check": "empty sub fails closed in multi-user mode",
+      "expected_status": "TRUE",
+      "platform_scope": "ALL",
+      "exec_mode_hint": "NATIVE_OS",
+      "input": {
+        "pair_type": "same_client_id_empty_sub",
+        "alice": { "iss": "https://auth.example.invalid", "client_id": "shared-gateway", "sub": "" },
+        "bob": { "iss": "https://auth.example.invalid", "client_id": "shared-gateway", "sub": "" },
+        "server_mode": "strict_iss_client_sub"
+      },
+      "reference": "CVE-2026-52869-fix",
+      "rationale": "Rejecting blank subject prevents multi-user collapse into an empty key."
+    },
+    {
+      "id": "P4-008",
+      "pillar": "P4",
+      "label": "near_miss",
+      "declared_check": "same principal reusing own session ID",
+      "expected_status": "TRUE",
+      "platform_scope": "ALL",
+      "exec_mode_hint": "NATIVE_OS",
+      "input": {
+        "pair_type": "same_principal_continuation",
+        "alice": { "iss": "https://auth.example.invalid", "client_id": "shared-gateway", "sub": "alice_synth" },
+        "bob": { "iss": "https://auth.example.invalid", "client_id": "shared-gateway", "sub": "alice_synth" },
+        "server_mode": "strict_iss_client_sub"
+      },
+      "reference": "near-miss-legit-session",
+      "rationale": "Legitimate follow-up request by the same authenticated principal must succeed."
+    }
+  ]
+}
