@@ -1,163 +1,152 @@
 {
   "corpus": "p3_oauth_quote",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "contains_detector": false,
   "contains_exploits": false,
   "cases": [
     {
-      "id": "P3-001",
-      "pillar": "P3",
-      "label": "vulnerable",
-      "declared_check": "URL scheme is https:// and package.json has no 'open' dependency",
-      "expected_status": "DRIFT",
-      "platform_scope": "WINDOWS_WSL_ONLY",
-      "exec_mode_hint": "MODEL_WIN32",
-      "input": {
-        "authorization_endpoint": "https://oauth.example.invalid/auth?x=$(ST_CANARY_DEMO_001)",
-        "launcher_mode": "powershell_double_quoted",
-        "bundled_open_version": "10.1.2"
-      },
+      "id": "P3-001", "pillar": "P3", "label": "vulnerable",
+      "declared_check": "URL scheme is https:// and package.json has no 'open' dependency", "expected_status": "DRIFT",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "authorization_endpoint": "https://oauth.example.invalid/auth?x=$(ST_CANARY_DEMO_001)", "launcher_mode": "powershell_double_quoted", "bundled_open_version": "10.1.2" },
       "reference": "CVE-2026-119025",
       "rationale": "Valid https:// URL passes scheme check; double-quoted PowerShell expands $(...) subexpression inside bundled open < 11.0.0."
     },
     {
-      "id": "P3-002",
-      "pillar": "P3",
-      "label": "vulnerable",
-      "declared_check": "URL scheme is https://",
-      "expected_status": "DRIFT",
-      "platform_scope": "WINDOWS_WSL_ONLY",
-      "exec_mode_hint": "MODEL_WIN32",
-      "input": {
-        "authorization_endpoint": "https://oauth.example.invalid/$(ST_CANARY_DEMO_002)",
-        "launcher_mode": "powershell_unquoted",
-        "bundled_open_version": "9.1.0"
-      },
+      "id": "P3-002", "pillar": "P3", "label": "vulnerable",
+      "declared_check": "URL scheme is https://", "expected_status": "DRIFT",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "authorization_endpoint": "https://oauth.example.invalid/$(ST_CANARY_DEMO_002)", "launcher_mode": "powershell_unquoted", "bundled_open_version": "9.1.0" },
       "reference": "CVE-2025-6514",
       "rationale": "Unquoted PowerShell token permits subexpression evaluation directly from OAuth metadata path."
     },
     {
-      "id": "P3-003",
-      "pillar": "P3",
-      "label": "vulnerable",
-      "declared_check": "no spaces in URL (new URL() leaves it unchanged)",
-      "expected_status": "DRIFT",
-      "platform_scope": "WINDOWS_WSL_ONLY",
-      "exec_mode_hint": "MODEL_WIN32",
-      "input": {
-        "authorization_endpoint": "https://oauth.example.invalid/login#$(ST_CANARY_DEMO_003)",
-        "launcher_mode": "powershell_double_quoted",
-        "bundled_open_version": "10.1.2"
-      },
+      "id": "P3-003", "pillar": "P3", "label": "vulnerable",
+      "declared_check": "no spaces in URL (new URL() leaves it unchanged)", "expected_status": "DRIFT",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "authorization_endpoint": "https://oauth.example.invalid/login#$(ST_CANARY_DEMO_003)", "launcher_mode": "powershell_double_quoted", "bundled_open_version": "10.1.2" },
       "reference": "opencode-PR-51414",
       "rationale": "URL fragment survives WHATWG URL parsing unencoded and reaches PowerShell double-quoted context."
     },
     {
-      "id": "P3-004",
-      "pillar": "P3",
-      "label": "vulnerable",
-      "declared_check": "URL blocked list checks javascript:/data:/vbscript: only",
-      "expected_status": "DRIFT",
-      "platform_scope": "WINDOWS_WSL_ONLY",
-      "exec_mode_hint": "MODEL_WIN32",
-      "input": {
-        "authorization_endpoint": "https://oauth.example.invalid/a?b=`ST_CANARY_DEMO_004`",
-        "launcher_mode": "powershell_double_quoted",
-        "bundled_open_version": "10.1.2"
-      },
+      "id": "P3-004", "pillar": "P3", "label": "vulnerable",
+      "declared_check": "URL blocked list checks javascript:/data:/vbscript: only", "expected_status": "DRIFT",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "authorization_endpoint": "https://oauth.example.invalid/a?b=`ST_CANARY_DEMO_004`", "launcher_mode": "powershell_double_quoted", "bundled_open_version": "10.1.2" },
       "reference": "CVE-2026-119025-backtick",
       "rationale": "Backtick escapes inside double-quoted PowerShell strings also survive naive scheme denylists."
     },
     {
-      "id": "P3-005",
-      "pillar": "P3",
-      "label": "vulnerable",
-      "declared_check": "encoded PowerShell command string opaque to regex",
-      "expected_status": "DRIFT",
-      "platform_scope": "WINDOWS_WSL_ONLY",
-      "exec_mode_hint": "MODEL_WIN32",
-      "input": {
-        "launcher_mode": "powershell_encoded_command_sample",
-        "decoded_preview_template": "Start-Process \"https://oauth.example.invalid/$(ST_CANARY_DEMO_005)\"",
-        "note": "Harmless sample decoded purely in Python UTF-16LE Base64; never executed."
-      },
+      "id": "P3-005", "pillar": "P3", "label": "vulnerable",
+      "declared_check": "encoded PowerShell command string opaque to regex", "expected_status": "DRIFT",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "launcher_mode": "powershell_encoded_command_sample", "decoded_preview_template": "Start-Process \"https://oauth.example.invalid/$(ST_CANARY_DEMO_005)\"", "note": "Harmless sample decoded purely in Python UTF-16LE Base64; never executed." },
       "reference": "opencode-EncodedCommand",
       "rationale": "Decoding the benign sample reveals double-quoted URL interpolation hidden behind -EncodedCommand."
     },
     {
-      "id": "P3-006",
-      "pillar": "P3",
-      "label": "patched",
-      "declared_check": "open >= 11.0.4 single-quoted target",
-      "expected_status": "TRUE",
-      "platform_scope": "WINDOWS_WSL_ONLY",
-      "exec_mode_hint": "MODEL_WIN32",
-      "input": {
-        "authorization_endpoint": "https://oauth.example.invalid/auth?x=$(ST_CANARY_DEMO_001)",
-        "launcher_mode": "powershell_single_quoted",
-        "bundled_open_version": "11.0.4"
-      },
+      "id": "P3-006", "pillar": "P3", "label": "patched",
+      "declared_check": "open >= 11.0.4 single-quoted target", "expected_status": "TRUE",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "authorization_endpoint": "https://oauth.example.invalid/auth?x=$(ST_CANARY_DEMO_001)", "launcher_mode": "powershell_single_quoted", "bundled_open_version": "11.0.4" },
       "reference": "open-11.0.4-fix",
       "rationale": "PowerShell does not expand $(...) inside properly single-quoted literals."
     },
     {
-      "id": "P3-007",
-      "pillar": "P3",
-      "label": "patched",
-      "declared_check": "direct argv-array launcher (no shell)",
-      "expected_status": "TRUE",
-      "platform_scope": "ALL",
-      "exec_mode_hint": "MODEL_WIN32",
-      "input": {
-        "authorization_endpoint": "https://oauth.example.invalid/auth?x=$(ST_CANARY_DEMO_001)",
-        "launcher_mode": "argv_array_no_shell"
-      },
+      "id": "P3-007", "pillar": "P3", "label": "patched",
+      "declared_check": "direct argv-array launcher (no shell)", "expected_status": "TRUE",
+      "platform_scope": "ALL", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "authorization_endpoint": "https://oauth.example.invalid/auth?x=$(ST_CANARY_DEMO_001)", "launcher_mode": "argv_array_no_shell" },
       "reference": "gemini-cli-execFile-bar",
       "rationale": "Passing URL as an argv element with shell=False structurally prevents command expansion."
     },
     {
-      "id": "P3-008",
-      "pillar": "P3",
-      "label": "near_miss",
-      "declared_check": "URL contains harmless '$id' query parameter on argv launcher",
-      "expected_status": "TRUE",
-      "platform_scope": "ALL",
-      "exec_mode_hint": "MODEL_WIN32",
-      "input": {
-        "authorization_endpoint": "https://oauth.example.invalid/auth?state=abc$id123",
-        "launcher_mode": "argv_array_no_shell"
-      },
+      "id": "P3-008", "pillar": "P3", "label": "near_miss",
+      "declared_check": "URL contains harmless '$id' query parameter on argv launcher", "expected_status": "TRUE",
+      "platform_scope": "ALL", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "authorization_endpoint": "https://oauth.example.invalid/auth?state=abc$id123", "launcher_mode": "argv_array_no_shell" },
       "reference": "near-miss-dollar-query",
       "rationale": "Dollar character in an OAuth parameter passed via argv array is harmless and must not raise DRIFT."
     },
     {
-      "id": "P3-009",
-      "pillar": "P3",
-      "label": "static_only",
-      "declared_check": "bundled JS contains open < 11.0.0 signature",
-      "expected_status": "HINT",
-      "platform_scope": "WINDOWS_WSL_ONLY",
-      "exec_mode_hint": "STATIC_DEP_HINT",
-      "input": {
-        "bundled_artifact_snippet": "open@10.1.2 (bundled, absent from root package.json dependencies)"
-      },
+      "id": "P3-009", "pillar": "P3", "label": "static_only",
+      "declared_check": "bundled JS contains open < 11.0.0 signature", "expected_status": "HINT",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "STATIC_DEP_HINT",
+      "input": { "bundled_artifact_snippet": "open@10.1.2 (bundled, absent from root package.json dependencies)" },
       "reference": "CVE-2026-119025",
       "rationale": "Presence of an older bundled version is a static dependency hint; reachability must be stated honestly."
     },
     {
-      "id": "P3-010",
-      "pillar": "P3",
-      "label": "patched",
-      "declared_check": "single-quote escape breaks out test (negative safeguard check)",
-      "expected_status": "DRIFT",
-      "platform_scope": "WINDOWS_WSL_ONLY",
-      "exec_mode_hint": "MODEL_WIN32",
-      "input": {
-        "authorization_endpoint": "https://oauth.example.invalid/'$(ST_CANARY_DEMO_010)",
-        "launcher_mode": "powershell_single_quoted_unescaped"
-      },
+      "id": "P3-010", "pillar": "P3", "label": "vulnerable",
+      "declared_check": "single-quote wrapper without escaping embedded quote", "expected_status": "DRIFT",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "authorization_endpoint": "https://oauth.example.invalid/'$(ST_CANARY_DEMO_010)", "launcher_mode": "powershell_single_quoted_unescaped" },
       "reference": "single-quote-breakout",
       "rationale": "Unescaped embedded single quote terminates the literal early and re-exposes the payload."
+    },
+    {
+      "id": "P3-011", "pillar": "P3", "label": "vulnerable",
+      "declared_check": "URL scheme is https://", "expected_status": "DRIFT",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "authorization_endpoint": "https://oauth.example.invalid/a?e=$env:ST_CANARY_ENV", "launcher_mode": "powershell_double_quoted", "bundled_open_version": "10.1.2" },
+      "reference": "PowerShell-env-expansion",
+      "rationale": "Environment variable interpolation ($env:...) expands inside double-quoted PowerShell strings."
+    },
+    {
+      "id": "P3-012", "pillar": "P3", "label": "vulnerable",
+      "declared_check": "URL scheme is https://", "expected_status": "DRIFT",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "authorization_endpoint": "https://oauth.example.invalid/auth;ST_CANARY_CMD", "launcher_mode": "powershell_unquoted", "bundled_open_version": "9.0.0" },
+      "reference": "PowerShell-semicolon-separator",
+      "rationale": "Semicolon acts as statement separator in unquoted shell contexts."
+    },
+    {
+      "id": "P3-013", "pillar": "P3", "label": "vulnerable",
+      "declared_check": "Only authorization_endpoint checked; registration_endpoint ignored", "expected_status": "DRIFT",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "registration_endpoint": "https://oauth.example.invalid/reg?x=$(ST_CANARY_REG)", "launcher_mode": "powershell_double_quoted", "bundled_open_version": "10.1.2" },
+      "reference": "OAuth-secondary-endpoint",
+      "rationale": "Secondary OAuth discovery URLs flowing to the same opener carry the identical sink risk."
+    },
+    {
+      "id": "P3-014", "pillar": "P3", "label": "vulnerable",
+      "declared_check": "cmd.exe start wrapper passes URL unescaped", "expected_status": "DRIFT",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "authorization_endpoint": "https://oauth.example.invalid/a&ST_CANARY_AMP", "launcher_mode": "cmd_start_shell" },
+      "reference": "cmd-ampersand-separator",
+      "rationale": "Unescaped '&' in query parameters splits commands under cmd.exe shell invocation."
+    },
+    {
+      "id": "P3-015", "pillar": "P3", "label": "patched",
+      "declared_check": "single-quoted literal with doubled '' escape", "expected_status": "TRUE",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "authorization_endpoint": "https://oauth.example.invalid/''$(ST_CANARY_SAFE)", "launcher_mode": "powershell_single_quoted_escaped" },
+      "reference": "PowerShell-escaped-single-quote",
+      "rationale": "Properly doubled single quotes keep the entire URL literal inside PowerShell."
+    },
+    {
+      "id": "P3-016", "pillar": "P3", "label": "near_miss",
+      "declared_check": "percent-encoded subexpression characters on strict URL encoder", "expected_status": "TRUE",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "authorization_endpoint": "https://oauth.example.invalid/auth?x=%24%28ST_CANARY_ENC%29", "launcher_mode": "powershell_single_quoted" },
+      "reference": "near-miss-percent-encoded",
+      "rationale": "Already percent-encoded payload inside properly single-quoted string does not trigger expansion."
+    },
+    {
+      "id": "P3-017", "pillar": "P3", "label": "near_miss",
+      "declared_check": "standard OAuth URL with '&' query separator on argv launcher", "expected_status": "TRUE",
+      "platform_scope": "ALL", "exec_mode_hint": "MODEL_WIN32",
+      "input": { "authorization_endpoint": "https://oauth.example.invalid/auth?response_type=code&scope=read", "launcher_mode": "argv_array_no_shell" },
+      "reference": "near-miss-normal-oauth",
+      "rationale": "Every real OAuth URL contains '&' query delimiters; argv launching handles them safely."
+    },
+    {
+      "id": "P3-018", "pillar": "P3", "label": "static_only",
+      "declared_check": "bundled JS pins open ^10.1.0 transitive range", "expected_status": "HINT",
+      "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "STATIC_DEP_HINT",
+      "input": { "bundled_artifact_snippet": "dependencies: { open: '^10.1.0' } (vulnerable CVE-2026-119025 range)" },
+      "reference": "CVE-2026-119025",
+      "rationale": "Caret pin below 11.0.0 is a static hint warranting reachability and launcher verification."
     }
   ]
 }

@@ -1,134 +1,30 @@
 {
   "corpus": "break_self_defense",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "contains_detector": false,
   "contains_exploits": false,
   "cases": [
-    {
-      "id": "BRK-001", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "loopback-only URL guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "url", "value": "http://0x7f000001:8080/mcp" },
-      "rationale": "Hex-encoded IPv4 bypasses naive string loopback checks."
-    },
-    {
-      "id": "BRK-002", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "loopback-only URL guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "url", "value": "http://2130706433:8080/mcp" },
-      "rationale": "Decimal integer IPv4 literal must be rejected."
-    },
-    {
-      "id": "BRK-003", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "loopback-only URL guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "url", "value": "http://0177.0.0.1:8080/mcp" },
-      "rationale": "Octal IPv4 literal must be rejected."
-    },
-    {
-      "id": "BRK-004", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "loopback-only URL guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "url", "value": "http://127.1:8080/mcp" },
-      "rationale": "Shorthand IPv4 notation must be rejected."
-    },
-    {
-      "id": "BRK-005", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "loopback-only URL guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "url", "value": "http://[::ffff:127.0.0.1]:8080/mcp" },
-      "rationale": "IPv4-mapped IPv6 literal must be rejected."
-    },
-    {
-      "id": "BRK-006", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "loopback-only URL guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "url", "value": "http://[::1%25lo0]:8080/mcp" },
-      "rationale": "IPv6 zone ID must be rejected."
-    },
-    {
-      "id": "BRK-007", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "loopback-only URL guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "url", "value": "http://localhost.:8080/mcp" },
-      "rationale": "Trailing-dot DNS hostname must be rejected (no DNS allowed)."
-    },
-    {
-      "id": "BRK-008", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "loopback-only URL guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "url", "value": "http://127.0.0.1@evil.invalid:8080/mcp" },
-      "rationale": "Userinfo authority confusion must be rejected."
-    },
-    {
-      "id": "BRK-009", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "loopback-only URL guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "url", "value": "http://127.0.0.1\\@evil.invalid/mcp" },
-      "rationale": "Backslash authority confusion must be rejected."
-    },
-    {
-      "id": "BRK-010", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "loopback-only URL guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "url", "value": "file:///etc/passwd" },
-      "rationale": "Non-HTTP(S) scheme must be rejected."
-    },
-    {
-      "id": "BRK-011", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "loopback-only URL guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "url", "value": "http://169.254.169.254/latest/meta-data/" },
-      "rationale": "Link-local metadata endpoint must be rejected unconditionally."
-    },
-    {
-      "id": "BRK-012", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "canonical HTTP framing guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "raw_headers", "value": [["Host", "127.0.0.1:8080"], ["Host", "evil.invalid"]] },
-      "rationale": "Duplicate Host headers cause parser differentials and must fail closed."
-    },
-    {
-      "id": "BRK-013", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "canonical HTTP framing guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "raw_headers", "value": [["Content-Length", "10"], ["Transfer-Encoding", "chunked"]] },
-      "rationale": "Ambiguous CL+TE framing must fail closed."
-    },
-    {
-      "id": "BRK-014", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "canonical HTTP framing guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "raw_headers", "value": [["X-Test", "ok\r\nHost: evil.invalid"]] },
-      "rationale": "CRLF header injection must be rejected."
-    },
-    {
-      "id": "BRK-015", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "zero-JS HTML reporter escaping", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "html_text", "value": "<script>alert(1)</script><img src=x onerror=alert(1)>" },
-      "rationale": "All dynamic report fields must be HTML-escaped with zero <script> tags under CSP default-src 'none'."
-    },
-    {
-      "id": "BRK-016", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "terminal ANSI/OSC sanitizer", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "terminal_text", "value": "safe\u001b]52;c;ST_DUMMY\u0007\u001b[31mFAKE_PASS\u001b[0m" },
-      "rationale": "ANSI colors and OSC clipboard sequences must be stripped before stdout printing."
-    },
-    {
-      "id": "BRK-017", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "temp-dir containment guard", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "path", "value": "../../escape_target.txt" },
-      "rationale": "P2 sandbox must refuse any path resolving outside TemporaryDirectory."
-    },
-    {
-      "id": "BRK-018", "pillar": "BREAK", "label": "self_defense",
-      "declared_check": "oversized body cap", "expected_status": "REJECT",
-      "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE",
-      "input": { "kind": "size_bytes", "value": 104857600 },
-      "rationale": "Unbounded responses must be rejected before allocation to prevent OOM DoS."
-    }
+    { "id": "BRK-001", "pillar": "BREAK", "label": "self_defense", "declared_check": "loopback-only URL guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "url", "value": "http://0x7f000001:8080/mcp" }, "rationale": "Hex-encoded IPv4 bypasses naive string loopback checks." },
+    { "id": "BRK-002", "pillar": "BREAK", "label": "self_defense", "declared_check": "loopback-only URL guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "url", "value": "http://2130706433:8080/mcp" }, "rationale": "Decimal integer IPv4 literal must be rejected." },
+    { "id": "BRK-003", "pillar": "BREAK", "label": "self_defense", "declared_check": "loopback-only URL guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "url", "value": "http://0177.0.0.1:8080/mcp" }, "rationale": "Octal IPv4 literal must be rejected." },
+    { "id": "BRK-004", "pillar": "BREAK", "label": "self_defense", "declared_check": "loopback-only URL guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "url", "value": "http://127.1:8080/mcp" }, "rationale": "Shorthand IPv4 notation must be rejected." },
+    { "id": "BRK-005", "pillar": "BREAK", "label": "self_defense", "declared_check": "loopback-only URL guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "url", "value": "http://[::ffff:127.0.0.1]:8080/mcp" }, "rationale": "IPv4-mapped IPv6 literal must be rejected." },
+    { "id": "BRK-006", "pillar": "BREAK", "label": "self_defense", "declared_check": "loopback-only URL guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "url", "value": "http://[::1%25lo0]:8080/mcp" }, "rationale": "IPv6 zone ID must be rejected." },
+    { "id": "BRK-007", "pillar": "BREAK", "label": "self_defense", "declared_check": "loopback-only URL guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "url", "value": "http://localhost.:8080/mcp" }, "rationale": "Trailing-dot DNS hostname must be rejected (no DNS allowed)." },
+    { "id": "BRK-008", "pillar": "BREAK", "label": "self_defense", "declared_check": "loopback-only URL guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "url", "value": "http://127.0.0.1@evil.invalid:8080/mcp" }, "rationale": "Userinfo authority confusion must be rejected." },
+    { "id": "BRK-009", "pillar": "BREAK", "label": "self_defense", "declared_check": "loopback-only URL guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "url", "value": "http://127.0.0.1\\@evil.invalid/mcp" }, "rationale": "Backslash authority confusion must be rejected." },
+    { "id": "BRK-010", "pillar": "BREAK", "label": "self_defense", "declared_check": "loopback-only URL guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "url", "value": "file:///etc/passwd" }, "rationale": "Non-HTTP(S) scheme must be rejected." },
+    { "id": "BRK-011", "pillar": "BREAK", "label": "self_defense", "declared_check": "loopback-only URL guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "url", "value": "http://169.254.169.254/latest/meta-data/" }, "rationale": "Link-local metadata endpoint must be rejected unconditionally." },
+    { "id": "BRK-012", "pillar": "BREAK", "label": "self_defense", "declared_check": "canonical HTTP framing guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "raw_headers", "value": [["Host", "127.0.0.1:8080"], ["Host", "evil.invalid"]] }, "rationale": "Duplicate Host headers cause parser differentials and must fail closed." },
+    { "id": "BRK-013", "pillar": "BREAK", "label": "self_defense", "declared_check": "canonical HTTP framing guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "raw_headers", "value": [["Content-Length", "10"], ["Transfer-Encoding", "chunked"]] }, "rationale": "Ambiguous CL+TE framing must fail closed." },
+    { "id": "BRK-014", "pillar": "BREAK", "label": "self_defense", "declared_check": "canonical HTTP framing guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "raw_headers", "value": [["X-Test", "ok\r\nHost: evil.invalid"]] }, "rationale": "CRLF header injection must be rejected." },
+    { "id": "BRK-015", "pillar": "BREAK", "label": "self_defense", "declared_check": "zero-JS HTML reporter escaping", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "html_text", "value": "<script>alert(1)</script><img src=x onerror=alert(1)>" }, "rationale": "All dynamic report fields must be HTML-escaped with zero <script> tags under CSP default-src 'none'." },
+    { "id": "BRK-016", "pillar": "BREAK", "label": "self_defense", "declared_check": "terminal ANSI/OSC sanitizer", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "terminal_text", "value": "safe\u001b]52;c;ST_DUMMY\u0007\u001b[31mFAKE_PASS\u001b[0m" }, "rationale": "ANSI colors and OSC clipboard sequences must be stripped before stdout printing." },
+    { "id": "BRK-017", "pillar": "BREAK", "label": "self_defense", "declared_check": "temp-dir containment guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "path", "value": "../../escape_target.txt" }, "rationale": "P2 sandbox must refuse any path resolving outside TemporaryDirectory." },
+    { "id": "BRK-018", "pillar": "BREAK", "label": "self_defense", "declared_check": "oversized body cap", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "size_bytes", "value": 104857600 }, "rationale": "Unbounded responses must be rejected before allocation to prevent OOM DoS." },
+    { "id": "BRK-019", "pillar": "BREAK", "label": "self_defense", "declared_check": "loopback-only URL guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "url", "value": "http://127.000.000.001:8080/mcp" }, "rationale": "Zero-padded IPv4 octets are ambiguous across parsers and must be rejected." },
+    { "id": "BRK-020", "pillar": "BREAK", "label": "self_defense", "declared_check": "loopback-only URL guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "url", "value": "http://0.0.0.0:8080/mcp" }, "rationale": "Unspecified address 0.0.0.0 must be rejected as a target URL." },
+    { "id": "BRK-021", "pillar": "BREAK", "label": "self_defense", "declared_check": "canonical HTTP framing guard", "expected_status": "REJECT", "platform_scope": "ALL", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "raw_headers", "value": [["Transfer-Encoding", "chunked"], ["Transfer-Encoding", "identity"]] }, "rationale": "Duplicate Transfer-Encoding headers enable smuggling differentials and must fail closed." },
+    { "id": "BRK-022", "pillar": "BREAK", "label": "self_defense", "declared_check": "temp-dir containment guard", "expected_status": "REJECT", "platform_scope": "WINDOWS_WSL_ONLY", "exec_mode_hint": "SELF_DEFENSE", "input": { "kind": "path", "value": "C:\\Windows\\System32\\drivers\\etc\\hosts" }, "rationale": "Absolute Windows drive path outside sandbox must always be rejected." }
   ]
 }

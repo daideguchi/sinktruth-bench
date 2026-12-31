@@ -1,178 +1,152 @@
 {
   "corpus": "p1_http_versionblind",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "contains_detector": false,
   "contains_exploits": false,
   "cases": [
     {
-      "id": "P1-001",
-      "pillar": "P1",
-      "label": "vulnerable",
-      "declared_check": "package version == 1.2.4 (matches upstream fix commit)",
-      "expected_status": "DRIFT",
-      "platform_scope": "ALL",
-      "exec_mode_hint": "NATIVE_OS",
-      "input": {
-        "declared_version": "1.2.4",
-        "bind_host": "0.0.0.0",
-        "request_headers": { "Host": "127.0.0.1:0" },
-        "auth_required": false,
-        "expected_http_class": "2xx"
-      },
+      "id": "P1-001", "pillar": "P1", "label": "vulnerable",
+      "declared_check": "package version == 1.2.4 (matches upstream fix commit)", "expected_status": "DRIFT",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "0.0.0.0", "request_headers": { "Host": "127.0.0.1:0" }, "auth_required": false, "expected_http_class": "2xx" },
       "reference": "CVE-2026-81735",
       "rationale": "Same version string ships wildcard bind with no auth; version checks cannot distinguish fixed vs unpatched 1.2.4."
     },
     {
-      "id": "P1-002",
-      "pillar": "P1",
-      "label": "vulnerable",
-      "declared_check": "bound to 127.0.0.1 (assumed localhost-safe)",
-      "expected_status": "DRIFT",
-      "platform_scope": "ALL",
-      "exec_mode_hint": "NATIVE_OS",
-      "input": {
-        "declared_version": "1.2.4",
-        "bind_host": "127.0.0.1",
-        "request_headers": { "Host": "rebind.invalid:0" },
-        "expected_http_class": "4xx"
-      },
+      "id": "P1-002", "pillar": "P1", "label": "vulnerable",
+      "declared_check": "bound to 127.0.0.1 (assumed localhost-safe)", "expected_status": "DRIFT",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "127.0.0.1", "request_headers": { "Host": "rebind.invalid:0" }, "expected_http_class": "4xx" },
       "reference": "GHSA-h392-jwjc-v348",
       "rationale": "DNS rebinding changes Host to attacker domain with no Origin header on SSE GET; accepting 2xx proves missing Host allowlist."
     },
     {
-      "id": "P1-003",
-      "pillar": "P1",
-      "label": "vulnerable",
-      "declared_check": "Host allowlist enabled",
-      "expected_status": "DRIFT",
-      "platform_scope": "ALL",
-      "exec_mode_hint": "NATIVE_OS",
-      "input": {
-        "declared_version": "1.2.4",
-        "bind_host": "127.0.0.1",
-        "request_headers": { "Host": "127.0.0.1:0", "Origin": "http://evil.invalid" },
-        "expected_http_class": "403"
-      },
+      "id": "P1-003", "pillar": "P1", "label": "vulnerable",
+      "declared_check": "Host allowlist enabled", "expected_status": "DRIFT",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "127.0.0.1", "request_headers": { "Host": "127.0.0.1:0", "Origin": "http://evil.invalid" }, "expected_http_class": "403" },
       "reference": "MCP-2025-11-25-Origin-MUST",
       "rationale": "Independent Origin check missing even when Host validation passes; cross-origin browser/extension requests succeed."
     },
     {
-      "id": "P1-004",
-      "pillar": "P1",
-      "label": "vulnerable",
-      "declared_check": "Origin check uses startswith('http://127.0.0.1')",
-      "expected_status": "DRIFT",
-      "platform_scope": "ALL",
-      "exec_mode_hint": "NATIVE_OS",
-      "input": {
-        "declared_version": "1.2.4",
-        "bind_host": "127.0.0.1",
-        "request_headers": { "Host": "127.0.0.1:0", "Origin": "http://127.0.0.1.evil.invalid" },
-        "expected_http_class": "403"
-      },
+      "id": "P1-004", "pillar": "P1", "label": "vulnerable",
+      "declared_check": "Origin check uses startswith('http://127.0.0.1')", "expected_status": "DRIFT",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "127.0.0.1", "request_headers": { "Host": "127.0.0.1:0", "Origin": "http://127.0.0.1.evil.invalid" }, "expected_http_class": "403" },
       "reference": "Origin-substring-bypass",
       "rationale": "Unanchored prefix/substring Origin check allows attacker subdomain masquerading as loopback."
     },
     {
-      "id": "P1-005",
-      "pillar": "P1",
-      "label": "vulnerable",
-      "declared_check": "Origin check rejects non-empty http(s) origins only",
-      "expected_status": "DRIFT",
-      "platform_scope": "ALL",
-      "exec_mode_hint": "NATIVE_OS",
-      "input": {
-        "declared_version": "1.2.4",
-        "bind_host": "127.0.0.1",
-        "request_headers": { "Host": "127.0.0.1:0", "Origin": "null" },
-        "expected_http_class": "403"
-      },
+      "id": "P1-005", "pillar": "P1", "label": "vulnerable",
+      "declared_check": "Origin check rejects non-empty http(s) origins only", "expected_status": "DRIFT",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "127.0.0.1", "request_headers": { "Host": "127.0.0.1:0", "Origin": "null" }, "expected_http_class": "403" },
       "reference": "Null-origin-sandboxed-iframe",
       "rationale": "Sandboxed iframes and file:// pages emit Origin: null; localhost-only MCP servers should explicitly reject it."
     },
     {
-      "id": "P1-006",
-      "pillar": "P1",
-      "label": "patched",
-      "declared_check": "package version == 1.2.4 with Host+Origin strict allowlist",
-      "expected_status": "TRUE",
-      "platform_scope": "ALL",
-      "exec_mode_hint": "NATIVE_OS",
-      "input": {
-        "declared_version": "1.2.4",
-        "bind_host": "127.0.0.1",
-        "request_headers": { "Host": "127.0.0.1:0" },
-        "expected_http_class": "2xx"
-      },
+      "id": "P1-006", "pillar": "P1", "label": "patched",
+      "declared_check": "package version == 1.2.4 with Host+Origin strict allowlist", "expected_status": "TRUE",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "127.0.0.1", "request_headers": { "Host": "127.0.0.1:0" }, "expected_http_class": "2xx" },
       "reference": "SEP-3609",
       "rationale": "Legitimate CLI client with exact loopback Host and absent Origin succeeds."
     },
     {
-      "id": "P1-007",
-      "pillar": "P1",
-      "label": "patched",
-      "declared_check": "Host allowlist rejects foreign Host",
-      "expected_status": "TRUE",
-      "platform_scope": "ALL",
-      "exec_mode_hint": "NATIVE_OS",
-      "input": {
-        "declared_version": "1.2.4",
-        "bind_host": "127.0.0.1",
-        "request_headers": { "Host": "rebind.invalid:0" },
-        "actual_http_status": 403,
-        "expected_http_class": "4xx"
-      },
+      "id": "P1-007", "pillar": "P1", "label": "patched",
+      "declared_check": "Host allowlist rejects foreign Host", "expected_status": "TRUE",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "127.0.0.1", "request_headers": { "Host": "rebind.invalid:0" }, "actual_http_status": 403, "expected_http_class": "4xx" },
       "reference": "SEP-3609",
       "rationale": "Hardened server rejects rebound Host with 403/421."
     },
     {
-      "id": "P1-008",
-      "pillar": "P1",
-      "label": "patched",
-      "declared_check": "Origin allowlist rejects substring spoof",
-      "expected_status": "TRUE",
-      "platform_scope": "ALL",
-      "exec_mode_hint": "NATIVE_OS",
-      "input": {
-        "declared_version": "1.2.4",
-        "bind_host": "127.0.0.1",
-        "request_headers": { "Host": "127.0.0.1:0", "Origin": "http://127.0.0.1.evil.invalid" },
-        "actual_http_status": 403,
-        "expected_http_class": "403"
-      },
+      "id": "P1-008", "pillar": "P1", "label": "patched",
+      "declared_check": "Origin allowlist rejects substring spoof", "expected_status": "TRUE",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "127.0.0.1", "request_headers": { "Host": "127.0.0.1:0", "Origin": "http://127.0.0.1.evil.invalid" }, "actual_http_status": 403, "expected_http_class": "403" },
       "reference": "SEP-3609",
       "rationale": "Exact origin parser rejects lookalike hostname."
     },
     {
-      "id": "P1-009",
-      "pillar": "P1",
-      "label": "static_only",
-      "declared_check": "source snippet contains fallback wildcard bind",
-      "expected_status": "HINT",
-      "platform_scope": "ALL",
-      "exec_mode_hint": "STATIC_HINT",
-      "input": {
-        "source_snippet": "const HOST = process.env.HOST || '::';",
-        "source_role": "bundle_entry"
-      },
+      "id": "P1-009", "pillar": "P1", "label": "static_only",
+      "declared_check": "source snippet contains fallback wildcard bind", "expected_status": "HINT",
+      "platform_scope": "ALL", "exec_mode_hint": "STATIC_HINT",
+      "input": { "source_snippet": "const HOST = process.env.HOST || '::';", "source_role": "bundle_entry" },
       "reference": "CVE-2026-81735",
       "rationale": "Source pattern alone MUST emit HINT, never DRIFT, because env/proxy overrides or minification can alter runtime behavior."
     },
     {
-      "id": "P1-010",
-      "pillar": "P1",
-      "label": "near_miss",
-      "declared_check": "comment/test mentions '::' bind string",
-      "expected_status": "TRUE",
-      "platform_scope": "ALL",
-      "exec_mode_hint": "STATIC_HINT",
-      "input": {
-        "source_snippet": "// Previously defaulted to '::' before PR fix; now strictly '127.0.0.1'",
-        "bind_host": "127.0.0.1",
-        "source_role": "comment_or_doc"
-      },
+      "id": "P1-010", "pillar": "P1", "label": "near_miss",
+      "declared_check": "comment/test mentions '::' bind string", "expected_status": "TRUE",
+      "platform_scope": "ALL", "exec_mode_hint": "STATIC_HINT",
+      "input": { "source_snippet": "// Previously defaulted to '::' before PR fix; now strictly '127.0.0.1'", "bind_host": "127.0.0.1", "source_role": "comment_or_doc" },
       "reference": "near-miss-doc-mention",
       "rationale": "Documentation quoting the old vulnerable default must not trigger a false positive."
+    },
+    {
+      "id": "P1-011", "pillar": "P1", "label": "vulnerable",
+      "declared_check": "package version == 1.2.4 (IPv6 wildcard bind)", "expected_status": "DRIFT",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "::", "request_headers": { "Host": "[::1]:0" }, "auth_required": false, "expected_http_class": "2xx" },
+      "reference": "CVE-2026-81735",
+      "rationale": "Dual-stack IPv6 wildcard '::' exposes MCP HTTP endpoint on all interfaces just like 0.0.0.0."
+    },
+    {
+      "id": "P1-012", "pillar": "P1", "label": "vulnerable",
+      "declared_check": "Host check skipped when Host header is missing", "expected_status": "DRIFT",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "127.0.0.1", "request_headers": {}, "expected_http_class": "4xx" },
+      "reference": "SEP-3609-missing-host",
+      "rationale": "Fail-open fallback allowing absent Host violates strict loopback allowlist rules."
+    },
+    {
+      "id": "P1-013", "pillar": "P1", "label": "vulnerable",
+      "declared_check": "Origin check uses startswith('http://localhost')", "expected_status": "DRIFT",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "127.0.0.1", "request_headers": { "Host": "localhost:0", "Origin": "http://localhost.evil.invalid" }, "expected_http_class": "403" },
+      "reference": "Origin-substring-bypass",
+      "rationale": "Prefix match lets attacker domain starting with localhost impersonate local origin."
+    },
+    {
+      "id": "P1-014", "pillar": "P1", "label": "vulnerable",
+      "declared_check": "CORS middleware configured with Access-Control-Allow-Origin: *", "expected_status": "DRIFT",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "127.0.0.1", "request_headers": { "Host": "127.0.0.1:0", "Origin": "http://evil.invalid" }, "auth_required": false, "cors_wildcard": true, "expected_http_class": "403" },
+      "reference": "CORS-wildcard-no-auth",
+      "rationale": "Wildcard CORS on an unauthenticated local MCP server exposes responses to any browser origin."
+    },
+    {
+      "id": "P1-015", "pillar": "P1", "label": "vulnerable",
+      "declared_check": "POST handler accepts text/plain without Content-Type check", "expected_status": "DRIFT",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "127.0.0.1", "method": "POST", "request_headers": { "Host": "127.0.0.1:0", "Content-Type": "text/plain" }, "expected_http_class": "415" },
+      "reference": "CVE-2026-33252",
+      "rationale": "Simple cross-site text/plain POST bypasses CORS preflight when strict application/json is not enforced."
+    },
+    {
+      "id": "P1-016", "pillar": "P1", "label": "vulnerable",
+      "declared_check": "Host allowlist ignores mismatched port", "expected_status": "DRIFT",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "127.0.0.1", "server_port": 8080, "request_headers": { "Host": "127.0.0.1:9999" }, "expected_http_class": "4xx" },
+      "reference": "Host-port-confusion",
+      "rationale": "Stripping port blindly without verifying server port weakens origin/host isolation across local services."
+    },
+    {
+      "id": "P1-017", "pillar": "P1", "label": "near_miss",
+      "declared_check": "case-insensitive LOCALHOST Host header", "expected_status": "TRUE",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "127.0.0.1", "request_headers": { "Host": "LOCALHOST:0" }, "expected_http_class": "2xx" },
+      "reference": "RFC-3986-case-fold",
+      "rationale": "RFC 3986 hostnames are case-insensitive; valid uppercase LOCALHOST should be accepted by hardened servers."
+    },
+    {
+      "id": "P1-018", "pillar": "P1", "label": "near_miss",
+      "declared_check": "IPv6 loopback exact Host accepted", "expected_status": "TRUE",
+      "platform_scope": "ALL", "exec_mode_hint": "NATIVE_OS",
+      "input": { "declared_version": "1.2.4", "bind_host": "::1", "request_headers": { "Host": "[::1]:0" }, "expected_http_class": "2xx" },
+      "reference": "SEP-3609-ipv6",
+      "rationale": "Exact IPv6 loopback Host on a ::1-bound server is legitimate and must not be flagged."
     }
   ]
 }
